@@ -33,6 +33,8 @@ La commande `library:demo` fonctionne uniquement lorsque `APP_ENV=local`. Elle c
 
 Les données du catalogue sont fictives et modifiables. Le seeder principal ne crée aucun compte avec un mot de passe prédéfini.
 
+Pour créer un administrateur via `php artisan db:seed`, renseignez `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD` dans `.env`. Choisissez un mot de passe d’au moins 8 caractères comprenant une lettre et un chiffre. Les prochaines exécutions du seeder conservent le compte et son mot de passe.
+
 ## Fonctionnalités
 
 - Accueil, inscription en rôle Lecteur, connexion avec mémorisation, déconnexion, réinitialisation du mot de passe, profil.

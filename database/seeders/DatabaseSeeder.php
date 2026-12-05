@@ -11,6 +11,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(AdminSeeder::class);
+
         foreach (['Roman', 'Science-fiction', 'Informatique', 'Histoire', 'Développement personnel', 'Philosophie'] as $name) {
             Category::firstOrCreate(compact('name'));
         }
