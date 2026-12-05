@@ -128,9 +128,9 @@ class BookController extends Controller
         });
     }
 
-    public function archive(Book $book)
+    public function archive(Book $book, CirculationService $circulation)
     {
-        $book->update(['archived' => true]);
+        $circulation->archive($book);
 
         return back()->with('success', 'Livre archivé avec succès.');
     }

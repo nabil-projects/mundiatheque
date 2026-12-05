@@ -65,12 +65,36 @@ class CirculationService
 
     public function renew(Loan $loan): void
     {
-        DB::transaction(function () use ($loan) {
+        $renewed = DB::transaction(function () use ($loan) {
             $book = Book::lockForUpdate()->findOrFail($loan->copy->book_id);
             $loan = Loan::lockForUpdate()->findOrFail($loan->id);
             $this->require(! $loan->returned_at && $loan->due_at->isFuture() && ! $book->archived && $loan->renewals < config('library.max_renewals'), 'Renouvellement non autorisé.');
-            $this->require(! $book->reservations()->whereIn('status', ['waiting', 'ready'])->exists(), 'Une réservation est en attente pour ce livre.');
+            $this->expireFor($book);
+            if ($book->reservations()->whereIn('status', ['waiting', 'ready'])->whereRelation('user', 'active', true)->exists()) {
+                return false;
+            }
             $loan->update(['due_at' => $loan->due_at->addDays(config('library.renewal_days')), 'renewals' => $loan->renewals + 1]);
+
+            return true;
+        });
+
+        $this->require($renewed, 'Une réservation est en attente pour ce livre.');
+    }
+
+    public function archive(Book $book): void
+    {
+        DB::transaction(function () use ($book) {
+            $book = Book::lockForUpdate()->findOrFail($book->id);
+            $book->update(['archived' => true]);
+
+            $reservations = $book->reservations()->with('user')->whereIn('status', ['waiting', 'ready'])->lockForUpdate()->get();
+            foreach ($reservations as $reservation) {
+                if ($reservation->status === 'ready') {
+                    $reservation->copy()->where('status', 'held')->update(['status' => 'available']);
+                }
+                $reservation->update(['status' => 'cancelled']);
+                $reservation->user->notify(new LibraryNotice('Votre réservation de « '.$book->title.' » a été annulée car le livre a été archivé.'));
+            }
         });
     }
 
@@ -93,7 +117,7 @@ class CirculationService
         if ($book->archived) {
             return;
         }
-        while (($copy = $book->copies()->where('status', 'available')->lockForUpdate()->first()) && ($next = $book->reservations()->where('status', 'waiting')->orderBy('id')->lockForUpdate()->first())) {
+        while (($copy = $book->copies()->where('status', 'available')->lockForUpdate()->first()) && ($next = $book->reservations()->where('status', 'waiting')->whereRelation('user', 'active', true)->orderBy('id')->lockForUpdate()->first())) {
             $copy->update(['status' => 'held']);
             $next->update(['status' => 'ready', 'copy_id' => $copy->id, 'expires_at' => now()->addHours(config('library.pickup_hours'))]);
             $next->user->notify(new LibraryNotice('Votre réservation de « '.$book->title.' » est prête à être retirée.'));

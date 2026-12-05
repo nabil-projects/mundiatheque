@@ -38,6 +38,7 @@ class ActivityService
             if ($existing && $existing->status !== 'cancelled') {
                 throw ValidationException::withMessages(['operation' => 'Vous êtes déjà inscrit ou en liste d’attente.']);
             }
+            $this->promoteWaiting($a);
             $status = $a->places > 0 ? 'confirmed' : 'waiting';
             $a->registrations()->updateOrCreate(['user_id' => $user->id], ['status' => $status, 'queued_at' => now()]);
             $this->syncStatus($a);
@@ -54,9 +55,8 @@ class ActivityService
             }
             $wasConfirmed = $r->status === 'confirmed';
             $r->update(['status' => 'cancelled']);
-            if ($wasConfirmed && ($next = $a->registrations()->where('status', 'waiting')->orderBy('queued_at')->orderBy('id')->first())) {
-                $next->update(['status' => 'confirmed']);
-                $next->user->notify(new LibraryNotice('Votre place à « '.$a->title.' » est confirmée.'));
+            if ($wasConfirmed) {
+                $this->promoteWaiting($a);
             }
             $this->syncStatus($a);
         });
@@ -65,6 +65,20 @@ class ActivityService
     public function syncStatus(Activity $a): void
     {
         $a->update(['status' => $a->places === 0 ? 'full' : 'planned']);
+    }
+
+    private function promoteWaiting(Activity $activity): void
+    {
+        $waiting = $activity->registrations()
+            ->where('status', 'waiting')
+            ->whereRelation('user', 'active', true)
+            ->orderBy('queued_at')
+            ->orderBy('id');
+
+        while ($activity->places > 0 && ($next = $waiting->first())) {
+            $next->update(['status' => 'confirmed']);
+            $next->user->notify(new LibraryNotice('Votre place à « '.$activity->title.' » est confirmée.'));
+        }
     }
 
     public function saveEvent(array $data, User $user, ?Activity $a = null, bool $manual = false): Activity
@@ -98,10 +112,7 @@ class ActivityService
             if ($room) {
                 RoomReservation::create(['room_id' => $room->id, 'user_id' => $user->id, 'activity_id' => $a->id, 'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'participants' => $data['capacity'], 'status' => 'confirmed']);
             }
-            while ($a->places > 0 && ($next = $a->registrations()->where('status', 'waiting')->orderBy('queued_at')->orderBy('id')->first())) {
-                $next->update(['status' => 'confirmed']);
-                $next->user->notify(new LibraryNotice('Votre place à « '.$a->title.' » est confirmée.'));
-            }
+            $this->promoteWaiting($a);
             $this->syncStatus($a);
 
             return $a;

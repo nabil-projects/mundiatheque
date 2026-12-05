@@ -32,6 +32,8 @@ class BookReservation extends Model
 
     public function getPositionAttribute()
     {
-        return $this->status === 'waiting' ? self::where('book_id', $this->book_id)->where('status', 'waiting')->where('id', '<=', $this->id)->count() : null;
+        return $this->status === 'waiting'
+            ? self::where('book_id', $this->book_id)->where('status', 'waiting')->whereRelation('user', 'active', true)->where('id', '<=', $this->id)->count()
+            : null;
     }
 }
