@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'required' => 'Champ obligatoire.',
+    'required_if' => 'Le champ :attribute est obligatoire.',
+    'required_with' => 'Le champ :attribute est obligatoire.',
+    'required_without' => 'Le champ :attribute est obligatoire.',
+    'email' => 'Veuillez saisir une adresse mail valide.',
+    'unique' => 'Cette valeur est déjà utilisée.',
+    'confirmed' => 'La confirmation du mot de passe ne correspond pas.',
+    'integer' => 'Ce champ doit être un entier.',
+    'string' => 'Ce champ doit être un texte.',
+    'boolean' => 'La valeur sélectionnée est invalide.',
+    'date' => 'Veuillez saisir une date valide.',
+    'date_format' => 'Le format attendu est :format.',
+    'after' => 'La date doit être postérieure à :date.',
+    'after_or_equal' => 'La date doit être postérieure ou égale à :date.',
+    'accepted' => 'Veuillez confirmer cette action.',
+    'exists' => 'La valeur sélectionnée est introuvable.',
+    'in' => 'La valeur sélectionnée est invalide.',
+    'image' => 'Veuillez sélectionner une image.',
+    'mimes' => 'Formats autorisés : :values.',
+    'current_password' => 'Le mot de passe actuel est incorrect.',
+    'max' => ['string' => 'Maximum :max caractères.', 'numeric' => 'La valeur ne peut pas dépasser :max.', 'file' => 'Le fichier ne doit pas dépasser :max Ko.'],
+    'min' => ['string' => 'Au moins :min caractères sont requis.', 'numeric' => 'La valeur doit être au moins :min.'],
+    'password' => ['letters' => 'Le mot de passe doit contenir une lettre.', 'numbers' => 'Le mot de passe doit contenir un chiffre.'],
+    'attributes' => ['password' => 'mot de passe', 'email' => 'adresse e-mail', 'starts_at' => 'date de début', 'ends_at' => 'date de fin', 'vote_deadline' => 'date limite de vote', 'location' => 'lieu', 'current_password' => 'mot de passe actuel'],
+];

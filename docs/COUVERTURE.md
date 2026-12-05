@@ -1,0 +1,36 @@
+# Couverture de la conception
+
+Les documents transmis sont utilisés comme spécifications de l’application. Leurs procédures de validation, acteurs et calendriers décrivent le projet de classe ; ils ne constituent pas des instructions de publication supplémentaires.
+
+La couverture ci-dessous indique les fonctionnalités réalisées et les tests significatifs de `tests/Feature/LibraryTest.php`. Un test peut couvrir plusieurs règles d’un même parcours ; cette matrice ne prétend pas fournir un test automatisé individuel pour chaque paragraphe ou état graphique du cahier des charges.
+
+| Source et module | Fonctionnalités réalisées | Composants principaux | Vérification |
+| --- | --- | --- | --- |
+| Cahier §2 — Démarrage | Accueil, Get Started, effet de survol, session existante | Route `/`, `welcome`, CSS | Pages publiques ; redirection après connexion ; navigateur |
+| Cahier §3 — Compte | Champs obligatoires, e-mail valide et unique, confirmation, 8 caractères avec lettre/chiffre, hachage, rôle Lecteur imposé, retour connexion | `AuthController`, `User` | Inscription valide ; champs vides ; doublon ; mot de passe faible ; tentative de rôle admin |
+| Cahier §4 — Connexion | Format e-mail, mot de passe masqué/révélable, erreur, rôle, mémorisation, déconnexion | `AuthController`, middleware, `auth/form` | Connexion lecteur/admin ; mauvais identifiants ; compte désactivé ; remember token ; limite de tentatives |
+| Cahier §5 — Réinitialisation | Réponse neutre, notification, jeton remplacé, 30 minutes, usage unique, nouveau mot de passe, invalidation des sessions | Broker Laravel, `AuthController`, `config/auth.php` | Notification simulée ; adresse inconnue ; jeton invalide, remplacé, expiré, réutilisé ; sessions supprimées |
+| Cahier §6 — Consultation | Titres actifs, recherche titre/auteur/ISBN, filtres combinés catégorie/disponibilité, réinitialisation, détail, statut recalculé, pagination, quantités admin | `BookController`, `Book`, `Copy` | Recherche et filtres ; livres archivés masqués ; pagination conservant les critères ; navigateur |
+| Cahier §7 — Livres | Ajout, détail, modification, référence immuable, ISBN-10/13 avec contrôle, unicité normalisée, année, stock cohérent, couverture, confirmation, suppression et archivage | `BookController`, migrations, vues admin | CRUD ; couverture ; quantités ; ISBN ; année future ; historique ; autorisations ; création/modification/suppression en navigateur |
+| Cahier §8 — Tableau de bord | Titres, exemplaires, disponibilité, emprunts actifs, titres indisponibles, derniers ajouts et liens | `AccountController` | Compteurs avant/après emprunt ; catalogue vide ; accès lecteur refusé ; affichage navigateur |
+| Cahier §9 — Salles lecteur | Caractéristiques, capacité, créneaux occupés à la date choisie, demande en attente, états, motif de refus, annulation confirmée | `RoomController`, `RoomService`, vues salles | Dates invalides/passées ; capacité ; maintenance ; demande ; refus ; annulation et créneau libéré ; parcours navigateur |
+| Cahier §9 — Salles admin | CRUD, unicité, maintenance, planning liste/jour/semaine/mois, filtres salle/statut/période/client, validation et refus motivé | `RoomController`, `RoomService` | CRUD ; unicité ; conflit revérifié à la confirmation ; créneaux adjacents ; motif obligatoire ; maintien historique |
+| Cahier §10 — Propositions | Titre/description obligatoires, auteur, modération, tri date/votes, filtre statut, vote unique, date limite, archivage/rejet | `ActivityController`, `ActivityService`, `Vote` | Proposition ; modération ; vote doublon et clôturé ; rejet ; droits d’accès |
+| Cahier §10 — Conversion | Seuil de votes, confirmation manuelle si seuil insuffisant, compléments et validation événement | `ActivityService::saveEvent` | Conversion refusée sans confirmation ; conversion manuelle ; conversion au seuil |
+| Cahier §10 — Événements | Catalogue, recherche/filtres, détail, dates futures, lieu ou salle, capacité, inscriptions ouvertes/fermées, CRUD | `ActivityController`, `ActivityService` | CRUD ; dates ; lieu absent ; salle inactive ; capacité ; conflits croisés salles/événements |
+| Cahier §10 — Participants | Inscription unique, complet, attente FIFO, mes activités, désistement confirmé, promotion, notification, suivi et taux de remplissage | `ActivityService`, `Registration`, vues activités | Inscription ; doublon ; liste d’attente ; désistement confirmé/attente ; promotion ; capacité augmentée ; suppression notifiée ; navigateur |
+| Charte et Merise P6 — Emprunts | Exemplaire physique, disponibilité, échéance, historique, retour administratif, retards, renouvellement conditionnel | `CirculationService`, `LoanController` | Emprunt ; indisponible/archivé ; retour ; retour doublon ; renouvellement ; retard ; droits ; navigateur |
+| Merise P7 — Réservations livres | Livre indisponible seulement, pas de doublon actif, FIFO, position recalculée, exemplaire retenu, notification, retrait et expiration | `CirculationService`, `BookReservation`, scheduler | File à deux lecteurs ; retour/promotions ; expiration 49 h ; retrait prioritaire ; annulation ; accès privé |
+| Charte — Membres et profil | Recherche, création, modification, désactivation, suppression sans historique, protection de l’admin connecté, profil et mot de passe | `AccountController` | CRUD membre ; propre accès admin ; historique ; unicité e-mail ; mot de passe actuel ; changement valide |
+| Transversal — Sécurité et fiabilité | Sessions, CSRF Laravel, middleware admin, compte actif, validation serveur, relations et historiques, transactions | Middleware, services, migrations | Pages privées ; mutations admin refusées ; accès aux données d’un tiers refusé ; contrôle CSRF navigateur |
+| Transversal — UX | Français, erreurs par champ, formulaires conservant les valeurs, indicateur de soumission, confirmations, thèmes, mobile | Blade, `public/app.css`, `public/app.js` | Rendu de toutes les routes principales ; navigateur desktop/mobile ; annulation/confirmation ; captures visuelles |
+
+## Arbitrages documentés
+
+- Les durées non chiffrées sont configurables : prêt 14 jours, renouvellement unique de 14 jours, retrait sous 48 h, seuil de 10 votes.
+- Le retour physique appartient à l’administrateur dans le MOT. Le lecteur consulte et renouvelle ses emprunts.
+- Le calendrier affiche une case par jour en vue jour, semaine ou mois, avec les réservations qui chevauchent chaque journée. Il ne propose pas de glisser-déposer.
+- Les exemplaires ayant un historique sont conservés lors d’une baisse de quantité. Les salles avec historique sont mises en maintenance plutôt que supprimées.
+- Les notifications métier sont persistantes et visuelles. L’e-mail de réinitialisation utilise le transport Laravel configurable, en journal local par défaut.
+- Les maquettes servent de référence de structure, palette et parcours ; les logos, couvertures et illustrations sont adaptés au projet. Les avis/notes, favoris, Google et Apple visibles sur certaines maquettes ne sont pas spécifiés comme modules fonctionnels et ne sont pas simulés par de faux boutons.
+- Aucun service réel de l’université n’est connecté. Aucun déploiement public n’est inclus dans le push du code.

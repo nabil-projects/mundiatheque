@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Book;
+use App\Models\BookReservation;
+use App\Models\Copy;
+use App\Models\Loan;
+use App\Models\User;
+use App\Notifications\LibraryNotice;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class CirculationService
+{
+    private function require(bool $ok, string $message): void
+    {
+        if (! $ok) {
+            throw ValidationException::withMessages(['operation' => $message]);
+        }
+    }
+
+    public function borrow(Book $book, User $user): Loan
+    {
+        return DB::transaction(function () use ($book, $user) {
+            $book = Book::lockForUpdate()->findOrFail($book->id);
+            $this->expireFor($book);
+            $this->require(! $book->archived, 'Livre archivé : emprunt impossible.');
+            $ready = $book->reservations()->where('user_id', $user->id)->where('status', 'ready')->first();
+            $copy = $ready ? Copy::lockForUpdate()->find($ready->copy_id) : $book->copies()->where('status', 'available')->lockForUpdate()->first();
+            $this->require((bool) $copy, 'Aucun exemplaire disponible. Vous pouvez réserver ce livre.');
+            $copy->update(['status' => 'loaned']);
+            if ($ready) {
+                $ready->update(['status' => 'collected']);
+            }
+
+            return Loan::create(['user_id' => $user->id, 'copy_id' => $copy->id, 'borrowed_at' => now(), 'due_at' => now()->addDays(config('library.loan_days'))]);
+        });
+    }
+
+    public function reserve(Book $book, User $user): BookReservation
+    {
+        return DB::transaction(function () use ($book, $user) {
+            $book = Book::lockForUpdate()->findOrFail($book->id);
+            $this->expireFor($book);
+            $this->require(! $book->archived, 'Livre archivé.');
+            $this->require($book->available === 0, 'Un exemplaire est disponible : emprunt direct possible.');
+            $this->require(! $book->reservations()->where('user_id', $user->id)->whereIn('status', ['waiting', 'ready'])->exists(), 'Vous avez déjà une réservation en cours.');
+
+            return $book->reservations()->create(['user_id' => $user->id]);
+        });
+    }
+
+    public function returnLoan(Loan $loan): void
+    {
+        DB::transaction(function () use ($loan) {
+            $book = Book::lockForUpdate()->findOrFail($loan->copy->book_id);
+            $loan = Loan::lockForUpdate()->findOrFail($loan->id);
+            $this->require(! $loan->returned_at, 'Cet emprunt est déjà clôturé.');
+            $loan->update(['returned_at' => now()]);
+            $loan->copy->update(['status' => 'available']);
+            $this->allocate($book);
+        });
+    }
+
+    public function renew(Loan $loan): void
+    {
+        DB::transaction(function () use ($loan) {
+            $book = Book::lockForUpdate()->findOrFail($loan->copy->book_id);
+            $loan = Loan::lockForUpdate()->findOrFail($loan->id);
+            $this->require(! $loan->returned_at && $loan->due_at->isFuture() && ! $book->archived && $loan->renewals < config('library.max_renewals'), 'Renouvellement non autorisé.');
+            $this->require(! $book->reservations()->whereIn('status', ['waiting', 'ready'])->exists(), 'Une réservation est en attente pour ce livre.');
+            $loan->update(['due_at' => $loan->due_at->addDays(config('library.renewal_days')), 'renewals' => $loan->renewals + 1]);
+        });
+    }
+
+    public function cancel(BookReservation $reservation): void
+    {
+        DB::transaction(function () use ($reservation) {
+            $book = Book::lockForUpdate()->findOrFail($reservation->book_id);
+            $reservation = BookReservation::lockForUpdate()->findOrFail($reservation->id);
+            $this->require(in_array($reservation->status, ['waiting', 'ready']), 'Réservation déjà traitée.');
+            if ($reservation->status === 'ready') {
+                $reservation->copy?->update(['status' => 'available']);
+            }
+            $reservation->update(['status' => 'cancelled']);
+            $this->allocate($book);
+        });
+    }
+
+    public function allocate(Book $book): void
+    {
+        if ($book->archived) {
+            return;
+        }
+        while (($copy = $book->copies()->where('status', 'available')->lockForUpdate()->first()) && ($next = $book->reservations()->where('status', 'waiting')->orderBy('id')->lockForUpdate()->first())) {
+            $copy->update(['status' => 'held']);
+            $next->update(['status' => 'ready', 'copy_id' => $copy->id, 'expires_at' => now()->addHours(config('library.pickup_hours'))]);
+            $next->user->notify(new LibraryNotice('Votre réservation de « '.$book->title.' » est prête à être retirée.'));
+        }
+    }
+
+    public function expireFor(Book $book): void
+    {
+        foreach ($book->reservations()->where('status', 'ready')->where('expires_at', '<=', now())->lockForUpdate()->get() as $r) {
+            $r->copy?->update(['status' => 'available']);
+            $r->update(['status' => 'expired']);
+            $r->user->notify(new LibraryNotice('Votre réservation de « '.$book->title.' » a expiré.'));
+        }
+        $this->allocate($book);
+    }
+
+    public function expireAll(): void
+    {
+        Book::whereHas('reservations', fn ($q) => $q->where('status', 'ready')->where('expires_at', '<=', now()))->each(fn ($b) => DB::transaction(function () use ($b) {
+            $this->expireFor(Book::lockForUpdate()->findOrFail($b->id));
+        }));
+    }
+}
