@@ -61,7 +61,7 @@ Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function
         Route::get('/membres/ajouter', [AccountController::class, 'create'])->name('members.create');
         Route::post('/membres', [AccountController::class, 'store'])->name('members.store');
         Route::get('/membres/{member}/modifier', [AccountController::class, 'edit'])->name('members.edit');
-        Route::put('/membres/{member}',[AccountController::class, 'update'])->name('members.update');
-        Route::delete('/membres/{member}',[AccountController::class, 'destroy'])->name('members.destroy');
+        Route::put('/membres/{member}', [AccountController::class, 'update'])->name('members.update');
+        Route::delete('/membres/{member}', [AccountController::class, 'destroy'])->name('members.destroy');
     });
 });
