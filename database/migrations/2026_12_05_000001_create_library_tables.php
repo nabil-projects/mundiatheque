@@ -46,8 +46,8 @@ return new class extends Migration
             $t->id();
             $t->foreignId('user_id')->constrained()->restrictOnDelete();
             $t->foreignId('copy_id')->constrained()->restrictOnDelete();
-            $t->timestamp('borrowed_at');
-            $t->timestamp('due_at');
+            $t->dateTime('borrowed_at');
+            $t->dateTime('due_at');
             $t->timestamp('returned_at')->nullable();
             $t->unsignedTinyInteger('renewals')->default(0);
             $t->timestamps();
@@ -91,8 +91,8 @@ return new class extends Migration
             $t->foreignId('user_id')->constrained()->restrictOnDelete();
             $t->foreignId('room_id')->constrained()->restrictOnDelete();
             $t->foreignId('activity_id')->nullable()->unique()->constrained()->nullOnDelete();
-            $t->timestamp('starts_at');
-            $t->timestamp('ends_at');
+            $t->dateTime('starts_at');
+            $t->dateTime('ends_at');
             $t->unsignedInteger('participants');
             $t->string('status')->default('pending');
             $t->text('reason')->nullable();
@@ -111,7 +111,7 @@ return new class extends Migration
             $t->foreignId('user_id')->constrained()->restrictOnDelete();
             $t->foreignId('activity_id')->constrained()->cascadeOnDelete();
             $t->string('status');
-            $t->timestamp('queued_at');
+            $t->dateTime('queued_at');
             $t->timestamps();
             $t->unique(['user_id', 'activity_id']);
         });
