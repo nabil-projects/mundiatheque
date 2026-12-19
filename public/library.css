@@ -110,10 +110,12 @@ header nav a.selected, .count { box-shadow: inset 0 0 0 1px #ffffff99; }
 .stats .panel:nth-child(even) { border-top-color: var(--accent); }
 .stats .panel:last-child { border-top-color: #24AACB; }
 tbody tr:hover { background: var(--wash); }
+/* Authentication */
 .auth-art img { border-radius: 90px 16px 16px; }
 .auth-art h2 { font-size: 32px; }
 .auth-form { box-shadow: 0 20px 60px #13718810; }
 .dark .danger-text { color: #ffacb3 !important; }
+
 
 @media (max-width: 760px) {
     .welcome { grid-template-columns: 1fr; gap: 32px; padding: 12px 2% 40px; }
