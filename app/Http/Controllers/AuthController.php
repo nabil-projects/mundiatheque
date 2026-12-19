@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    // Authentifie un utilisateur actif et redirige selon son role.
     public function login(Request $r)
     {
         $data = $r->validate(['email' => 'required|email', 'password' => 'required'], ['email.required' => 'Veuillez saisir une adresse mail valide', 'email.email' => 'Veuillez saisir une adresse mail valide']);
@@ -25,6 +26,7 @@ class AuthController extends Controller
         return redirect()->intended(auth()->user()->isAdmin() ? route('admin.dashboard') : route('books.index'));
     }
 
+    // Cree un compte lecteur avec un mot de passe chiffre automatiquement par le modele.
     public function register(Request $r)
     {
         $data = $r->validate(['name' => 'required|string|max:100', 'first_name' => 'required|string|max:100', 'email' => 'required|email|max:255|unique:users', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);
@@ -33,6 +35,7 @@ class AuthController extends Controller
         return redirect()->route('login')->with('success', 'Compte créé avec succès. Vous pouvez vous connecter.');
     }
 
+    // Ferme la session et invalide le token de formulaire.
     public function logout(Request $r)
     {
         Auth::logout();
@@ -42,6 +45,7 @@ class AuthController extends Controller
         return redirect('/');
     }
 
+    // Envoie une reponse neutre afin de ne pas reveler l'existence d'un compte.
     public function forgot(Request $r)
     {
         $r->validate(['email' => 'required|email']);
@@ -50,6 +54,7 @@ class AuthController extends Controller
         return back()->with('success', 'Si un compte est associé à cette adresse, un lien de réinitialisation vous sera envoyé.');
     }
 
+    // Verifie le token avant d'afficher le formulaire de nouveau mot de passe.
     public function resetForm(Request $r, string $token)
     {
         $user = User::where('email', $r->query('email'))->first();
@@ -60,6 +65,7 @@ class AuthController extends Controller
         return view('auth.form', ['mode' => 'reset', 'token' => $token]);
     }
 
+    // Remplace le mot de passe et invalide les sessions existantes.
     public function reset(Request $r)
     {
         $r->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);

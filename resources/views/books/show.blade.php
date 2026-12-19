@@ -42,8 +42,6 @@
             <div class="row">
                 <form method="post" action="{{ route('books.borrow', $book) }}">@csrf<button>Emprunter / Retirer</button>
                 </form>
-                <form method="post" action="{{ route('books.reserve', $book) }}">@csrf<button class="secondary"
-                        @disabled($book->available > 0)>Réserver</button></form>
             </div>
             @endunless @if (auth()->user()->isAdmin())
                 <div class="admin-actions"><a class="button secondary" href="{{ route('admin.books.edit', $book) }}">Gérer

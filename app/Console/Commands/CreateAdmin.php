@@ -9,10 +9,12 @@ use Illuminate\Validation\Rules\Password;
 
 class CreateAdmin extends Command
 {
+    // Signature et description de la commande d'administration.
     protected $signature = 'library:admin {email}';
 
     protected $description = 'Créer un administrateur avec un mot de passe saisi de manière masquée';
 
+    // Valide les informations saisies puis cree le compte administrateur.
     public function handle(): int
     {
         $data = [

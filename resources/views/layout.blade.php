@@ -29,7 +29,7 @@
                     {{ request()->routeIs('login') ? 'Créer un compte' : 'Connexion' }} <span aria-hidden="true">↗</span>
                 </a>
             @else
-                @foreach (['books.index' => 'Catalogue', 'loans.index' => 'Mes emprunts', 'reservations.index' => 'Réservations', 'rooms.index' => 'Salles', 'activities.index' => 'Activités'] as $route => $label)
+                @foreach (['books.index' => 'Catalogue', 'loans.index' => 'Mes emprunts', 'reservations.index' => 'Réservations de salles', 'rooms.index' => 'Salles', 'activities.index' => 'Activités'] as $route => $label)
                     <a class="{{ request()->routeIs($route) ? 'selected' : '' }}"
                         @if(request()->routeIs($route)) aria-current="page" @endif href="{{ route($route) }}" >{{ $label }}</a>
                 @endforeach

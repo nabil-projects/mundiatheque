@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    // Genere des utilisateurs realistes pour les tests automatises.
     /**
      * The current password being used by the factory.
      */
@@ -24,6 +25,7 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        // Valeurs par defaut d'un lecteur actif avec un mot de passe teste.
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
@@ -38,6 +40,7 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
+        // Simule un compte dont l'adresse email n'est pas encore verifiee.
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);

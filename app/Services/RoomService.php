@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 class RoomService
 {
+    // Verifie la disponibilite, la capacite et le chevauchement d'un creneau.
     public function check(Room $room, array $data, ?int $ignore = null): void
     {
         if ($room->status !== 'active') {
@@ -28,6 +29,7 @@ class RoomService
         }
     }
 
+    // Cree une demande de reservation dans une transaction verrouillee.
     public function request(Room $room, User $user, array $data): RoomReservation
     {
         return DB::transaction(function () use ($room, $user, $data) {
@@ -38,6 +40,7 @@ class RoomService
         });
     }
 
+    // Confirme ou refuse une demande et notifie son proprietaire.
     public function decide(RoomReservation $reservation, string $status, ?string $reason): void
     {
         DB::transaction(function () use ($reservation, $status, $reason) {

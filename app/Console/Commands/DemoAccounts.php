@@ -8,10 +8,12 @@ use Illuminate\Console\Command;
 
 class DemoAccounts extends Command
 {
+    // Signature et description de la commande de donnees de demonstration.
     protected $signature = 'library:demo';
 
     protected $description = 'Créer des comptes de démonstration, uniquement en local';
 
+    // Cree les comptes et activites de demonstration uniquement en local.
     public function handle(): int
     {
         if (! app()->environment('local')) {

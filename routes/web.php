@@ -10,7 +10,9 @@ use App\Http\Middleware\EnsureActive;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
+// Redirige l'utilisateur connecte vers son espace ou affiche la page d'accueil publique.
 Route::get('/', fn () => auth()->check() ? redirect(auth()->user()->isAdmin() ? route('admin.dashboard') : route('books.index')) : view('welcome'))->name('home');
+// Routes accessibles uniquement aux visiteurs non connectes.
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', fn () => view('auth.form', ['mode' => 'login']))->name('login');
     Route::post('/connexion', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -21,15 +23,18 @@ Route::middleware('guest')->group(function () {
     Route::get('/reinitialiser/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
     Route::post('/reinitialiser', [AuthController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 });
+// Routes protegees par authentification et verification du compte actif.
 Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');
     Route::get('/catalogue', [BookController::class, 'index'])->name('books.index');
     Route::get('/livres/{book}', [BookController::class, 'show'])->name('books.show');
     Route::post('/livres/{book}/emprunter', [LoanController::class, 'borrow'])->name('books.borrow');
+    // Conserve l'API historique des reservations de livres pour les donnees existantes.
     Route::post('/livres/{book}/reserver', [LoanController::class, 'reserve'])->name('books.reserve');
     Route::get('/mes-emprunts', [LoanController::class, 'index'])->name('loans.index');
     Route::post('/emprunts/{loan}/prolonger', [LoanController::class, 'renew'])->name('loans.renew');
-    Route::get('/mes-reservations', [LoanController::class, 'reservations'])->name('reservations.index');
+    Route::get('/mes-reservations', [RoomController::class, 'reservations'])->name('reservations.index');
+    // Route historique non exposee dans l'interface, reservee aux reservations de livres.
     Route::delete('/reservations/{reservation}', [LoanController::class, 'cancel'])->name('reservations.cancel');
     Route::get('/salles', [RoomController::class, 'index'])->name('rooms.index');
     Route::post('/salles/{room}/reserver', [RoomController::class, 'request'])->name('rooms.request');
@@ -46,6 +51,7 @@ Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function
     Route::put('/profil', [AccountController::class, 'updateProfile']);
     Route::get('/notifications', [AccountController::class, 'notifications'])->name('notifications');
     Route::post('/notifications/lues', [AccountController::class, 'readNotifications'])->name('notifications.read');
+    // Toutes les routes suivantes exigent le role administrateur.
     Route::prefix('administration')->name('admin.')->middleware(EnsureAdmin::class)->group(function () {
         Route::get('/', [AccountController::class, 'dashboard'])->name('dashboard');
         Route::resource('books', BookController::class)->except('show');

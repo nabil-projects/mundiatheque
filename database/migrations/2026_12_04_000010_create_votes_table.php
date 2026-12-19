@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/support/LibraryMigration.php';
 
+// Cree les votes associes aux propositions.
 return new class extends LibraryMigration
 {
     protected function apply(): void

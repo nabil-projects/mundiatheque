@@ -10,8 +10,10 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    // Aucun service particulier n'a besoin d'etre enregistre pour le moment.
     public function register(): void {}
 
+    // Point reserve aux configurations globales executees au demarrage.
     public function boot(): void
     {
         RateLimiter::for('login', fn(Request $r) => Limit::perMinute(5)->by(strtolower($r->input('email', '')) . '|' . $r->ip()));

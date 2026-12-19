@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 require_once __DIR__.'/support/LibraryMigration.php';
 
+// Ajoute les champs propres aux membres de la bibliotheque.
 return new class extends LibraryMigration
 {
     protected function apply(): void

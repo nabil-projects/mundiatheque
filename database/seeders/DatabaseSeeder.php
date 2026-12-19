@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    // Lance les seeders necessaires a l'initialisation de la base.
     public function run(): void
     {
         $this->call(AdminSeeder::class);

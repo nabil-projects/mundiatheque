@@ -28,6 +28,7 @@ use Tests\TestCase;
 
 class LibraryTest extends TestCase
 {
+    // Couvre les parcours publics, lecteurs, administrateurs et les regles metier.
     use RefreshDatabase;
 
     private User $reader;
@@ -40,6 +41,7 @@ class LibraryTest extends TestCase
 
     protected function setUp(): void
     {
+        // Prepare les donnees communes a chaque test.
         parent::setUp();
         $this->reader = User::factory()->create(['first_name' => 'Nabil']);
         $this->admin = User::factory()->create(['first_name' => 'Admin', 'role' => 'admin']);
@@ -51,16 +53,19 @@ class LibraryTest extends TestCase
 
     private function event(array $extra = []): Activity
     {
+        // Fabrique rapidement un evenement valide pour les tests d'activites.
         return Activity::create(array_replace(['title' => 'Club de lecture', 'description' => 'Lecture collective', 'kind' => 'event', 'status' => 'planned', 'user_id' => $this->admin->id, 'starts_at' => now()->addDays(2), 'ends_at' => now()->addDays(2)->addHour(), 'location' => 'Campus', 'capacity' => 1], $extra));
     }
 
     private function slot(array $extra = []): array
     {
+        // Retourne un creneau horaire futur par defaut.
         return array_replace(['starts_at' => now()->addDay()->setTime(10, 0)->format('Y-m-d H:i:s'), 'ends_at' => now()->addDay()->setTime(11, 0)->format('Y-m-d H:i:s'), 'participants' => 2], $extra);
     }
 
     private function bookData(array $extra = []): array
     {
+        // Retourne les donnees minimales d'un livre valide.
         return array_replace(['title' => 'Nouveau livre', 'author' => 'Auteur', 'category_id' => $this->book->category_id, 'year' => 2020, 'quantity' => 2, 'isbn' => '9782070408504'], $extra);
     }
 

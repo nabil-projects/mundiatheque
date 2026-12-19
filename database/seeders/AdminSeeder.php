@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class AdminSeeder extends Seeder
 {
+    // Insere le compte administrateur initial de l'application.
     public function run(): void
     {
         $localFile = __DIR__.'/admin.local.php';

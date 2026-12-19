@@ -6,6 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 
 abstract class LibraryMigration extends Migration
 {
+    // Coordonne les migrations detaillees avec l'ancienne migration globale.
     // The legacy migration runs last on fresh installs and rolls back first.
     // If it is still recorded, it owns the schema on an upgraded installation.
     private function legacyMigrationRecorded(): bool
@@ -15,6 +16,7 @@ abstract class LibraryMigration extends Migration
 
     final public function up(): void
     {
+        // Applique la migration detaillee si l'ancienne n'est pas enregistree.
         if (! $this->legacyMigrationRecorded()) {
             $this->apply();
         }
@@ -22,6 +24,7 @@ abstract class LibraryMigration extends Migration
 
     final public function down(): void
     {
+        // Annule la migration detaillee dans le meme cas que son application.
         if (! $this->legacyMigrationRecorded()) {
             $this->revert();
         }

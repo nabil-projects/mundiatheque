@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class BookController extends Controller
 {
+    // Affiche le catalogue et applique les filtres de recherche et de disponibilite.
     public function index(Request $r)
     {
         $admin = $r->routeIs('admin.*');
@@ -44,6 +45,7 @@ class BookController extends Controller
         return view('books.index', compact('books', 'admin') + ['categories' => Category::orderBy('name')->get()]);
     }
 
+    // Affiche le detail d'un livre accessible a l'utilisateur courant.
     public function show(Book $book)
     {
         abort_if($book->archived && !auth()->user()->isAdmin(), 404);
@@ -52,21 +54,25 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
+    // Prepare un formulaire de creation vide.
     public function create()
     {
         return $this->form(new Book);
     }
 
+    // Prepare un formulaire de modification avec le livre existant.
     public function edit(Book $book)
     {
         return $this->form($book);
     }
 
+    // Fournit les categories disponibles au formulaire.
     private function form(Book $book)
     {
         return view('admin.book-form', compact('book') + ['categories' => Category::all()]);
     }
 
+    // Valide et enregistre un nouveau livre.
     public function store(Request $r)
     {
         $this->save($r, new Book);
@@ -74,6 +80,7 @@ class BookController extends Controller
         return redirect()->route('admin.books.index')->with('success', 'Livre ajouté avec succès.');
     }
 
+    // Valide et met a jour un livre existant.
     public function update(Request $r, Book $book)
     {
         $this->save($r, $book);
@@ -81,6 +88,7 @@ class BookController extends Controller
         return redirect()->route('admin.books.index')->with('success', 'Livre modifié avec succès.');
     }
 
+    // Centralise la validation, la gestion du stock et l'upload de couverture.
     private function save(Request $r, Book $book): void
     {
         $r->merge(['isbn' => $r->filled('isbn') ? str_replace(['-', ' '], '', strtoupper($r->input('isbn'))) : null]);
@@ -147,6 +155,7 @@ class BookController extends Controller
         });
     }
 
+    // Archive le livre et traite ses reservations actives.
     public function archive(Book $book, CirculationService $circulation)
     {
         $circulation->archive($book);
@@ -154,6 +163,7 @@ class BookController extends Controller
         return back()->with('success', 'Livre archivé avec succès.');
     }
 
+    // Supprime un livre seulement si aucun historique ne doit etre conserve.
     public function destroy(Book $book)
     {
         DB::transaction(function () use ($book) {

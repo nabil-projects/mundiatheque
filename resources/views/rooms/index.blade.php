@@ -3,7 +3,7 @@
         <h1>Réservation des salles</h1>
         <p>Un espace pour étudier, travailler et échanger.</p>
     </div>
-    <div class="row"><a class="button secondary" href="{{ route('rooms.reservations') }}">Mes réservations</a>
+    <div class="row"><a class="button secondary" href="{{ route('reservations.index') }}">Mes réservations</a>
         @if (auth()->user()->isAdmin())
             <a class="button" href="{{ route('admin.rooms.create') }}">Ajouter une salle</a>
         @endif
