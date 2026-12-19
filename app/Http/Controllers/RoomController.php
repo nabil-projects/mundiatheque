@@ -18,17 +18,42 @@ class RoomController extends Controller
     {
         $date = $r->validate(['date' => 'nullable|date_format:Y-m-d'])['date'] ?? now()->toDateString();
         $day = Carbon::parse($date)->startOfDay();
-        $rooms = Room::with(['reservations' => fn ($q) => $q->where('status', 'confirmed')->where('starts_at', '<', $day->copy()->addDay())->where('ends_at', '>', $day)])->get();
+        $rooms = Room::with(['reservations' => fn ($q) => $q
+            ->where('starts_at', '<', $day->copy()->addDay())
+            ->where('ends_at', '>', $day)
+            ->where(fn ($slots) => $slots->where('status', 'confirmed')
+                ->orWhere(fn ($mine) => $mine->where('user_id', $r->user()->id)->where('status', 'pending')))
+            ->orderBy('starts_at')])->get();
 
         return view('rooms.index', compact('rooms', 'date'));
     }
 
     public function request(Request $r, Room $room, RoomService $s)
     {
-        $d = $r->validate(['starts_at' => 'required|date|after:now', 'ends_at' => 'required|date|after:starts_at', 'participants' => 'required|integer|min:1']);
+        if ($r->hasAny(['start_date', 'start_time', 'end_date', 'end_time'])) {
+            $parts = $r->validate([
+                'start_date' => 'required|date_format:Y-m-d',
+                'end_date' => 'required|date_format:Y-m-d',
+                'start_time' => 'required|date_format:H:i',
+                'end_time' => 'required|date_format:H:i',
+            ]);
+            $r->merge([
+                'starts_at' => $parts['start_date'].' '.$parts['start_time'].':00',
+                'ends_at' => $parts['end_date'].' '.$parts['end_time'].':00',
+            ]);
+        }
+
+        $d = $r->validate([
+            'starts_at' => 'required|date|after:now',
+            'ends_at' => 'required|date|after:starts_at',
+            'participants' => 'required|integer|min:1',
+        ], [
+            'starts_at.after' => 'Choisissez un début dans le futur.',
+            'ends_at.after' => 'La fin doit suivre le début. Pour minuit, choisissez 00:00 le lendemain.',
+        ]);
         $s->request($room, $r->user(), $d);
 
-        return redirect()->route('rooms.reservations')->with('success', 'Votre demande de réservation a été envoyée avec succès.');
+        return redirect()->route('rooms.reservations')->with('success', 'Votre demande de réservation a été envoyée avec succès. Elle est en attente de validation par l’administration.');
     }
 
     public function reservations(Request $r)

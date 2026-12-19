@@ -36,7 +36,10 @@ class BookController extends Controller
             $q->whereDoesntHave('copies', fn ($q) => $q->where('status', 'available'));
         }
         $sort = in_array($r->input('sort'), ['title', 'author', 'created_at']) ? $r->input('sort') : 'title';
-        $books = $q->orderBy($sort, $r->input('direction') === 'desc' ? 'desc' : 'asc')->paginate(12)->withQueryString();
+        $books = $q->orderBy($sort, $r->input('direction') === 'desc' ? 'desc' : 'asc')
+            ->orderBy('id')
+            ->paginate(12)
+            ->withQueryString();
 
         return view('books.index', compact('books', 'admin') + ['categories' => Category::orderBy('name')->get()]);
     }

@@ -194,8 +194,18 @@ class LibraryTest extends TestCase
     {
         for ($i = 0; $i < 15; $i++) {
             Book::create(['title' => 'Roman '.$i, 'author' => 'Auteur', 'category_id' => $this->book->category_id]);
-        }$this->actingAs($this->reader)->get('/catalogue?q=Roman&sort=author')->assertSee('page=2')->assertSee('q=Roman');
-        $this->get('/catalogue?q=Roman&page=2')->assertSee('Roman');
+        }
+
+        $this->actingAs($this->reader)->get('/catalogue?q=Roman&sort=author')
+            ->assertSee('q=Roman&sort=author&page=2')
+            ->assertSee('aria-current="page">1</span>', false)
+            ->assertSee('Livres 1 à 12 sur 15')
+            ->assertDontSee('Roman 12');
+        $this->get('/catalogue?q=Roman&sort=author&page=2')
+            ->assertSee('aria-current="page">2</span>', false)
+            ->assertSee('Livres 13 à 15 sur 15')
+            ->assertSee('Roman 12')
+            ->assertDontSee('Roman 11');
     }
 
     public function test_book_crud_quantity_cover_and_archive(): void
@@ -334,6 +344,28 @@ class LibraryTest extends TestCase
         $this->assertSame('maintenance', $r->fresh()->status);
         $this->delete('/administration/rooms/'.$r->id)->assertSessionHasNoErrors();
         $this->assertModelMissing($r);
+    }
+
+    public function test_room_booking_uses_24_hour_times_and_pending_slots_are_private(): void
+    {
+        $day = now()->addDay()->toDateString();
+        $url = '/salles?date='.$day;
+        $form = [
+            'start_date' => $day, 'start_time' => '22:00',
+            'end_date' => $day, 'end_time' => '12:00',
+            'participants' => 3, 'requested_room' => $this->room->id,
+        ];
+        $action = '/salles/'.$this->room->id.'/reserver';
+        $this->actingAs($this->reader)->get($url)->assertSee('Heure (24 h)')->assertDontSee('datetime-local');
+        $this->post($action, $form)->assertSessionHasErrors('ends_at');
+        $form['end_date'] = now()->addDays(2)->toDateString();
+        $form['end_time'] = '00:00';
+        $this->post($action, $form)->assertRedirect('/mes-salles');
+        $this->get($url)->assertSee('Votre demande du')->assertSee('22:00')->assertSee('En attente');
+        $this->actingAs($this->admin)->get($url)->assertDontSee('Votre demande du')->assertDontSee('22:00');
+        $this->post('/administration/reservations-salles/'.RoomReservation::sole()->id.'/decision', ['status' => 'confirmed'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($this->reader)->get($url)->assertSee('Votre réservation')->assertSee('Confirmée');
     }
 
     public function test_room_request_pending_then_validation_and_notification(): void

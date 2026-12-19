@@ -100,4 +100,9 @@
         @endforelse
     </div>
 @endif
-{{ $books->links('pagination::simple-default') }}@endsection
+@if ($admin)
+    {{ $books->links('pagination::simple-default') }}
+@else
+    {{ $books->onEachSide(1)->links('books.pagination') }}
+@endif
+@endsection

@@ -16,23 +16,65 @@
         <article class="panel">
             <h2>{{ $room->name }}</h2>
             <p>Capacité : {{ $room->capacity }} personnes</p>
-            <p>{{ $room->equipment }}</p><x-status :value="$room->status" />
-            <h3>Créneaux occupés le {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }}</h3>
+            <p>{{ $room->equipment }}</p>
+            @if ($room->status !== 'active')
+                <x-status :value="$room->status" />
+            @endif
+            <h3>Planning du {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }}</h3>
             <ul>
-                @forelse($room->reservations as $slot)
-                <li>{{ $slot->starts_at->format('H:i') }} – {{ $slot->ends_at->format('H:i') }}</li>@empty<li>Aucune
-                        réservation confirmée.</li>
+                @forelse($room->reservations->where('status', 'confirmed') as $slot)
+                    <li>
+                        {{ $slot->starts_at->format($slot->starts_at->isSameDay($date) ? 'H:i' : 'd/m H:i') }} –
+                        {{ $slot->ends_at->format($slot->ends_at->isSameDay($date) ? 'H:i' : 'd/m H:i') }}
+                        @if ($slot->user_id === auth()->id())
+                            Votre réservation <x-status value="confirmed" />
+                        @else
+                            <span class="status">Réservé</span>
+                        @endif
+                    </li>
+                @empty
+                    <li>Aucune réservation confirmée.</li>
                 @endforelse
+                @foreach ($room->reservations->where('status', 'pending') as $slot)
+                    <li>Votre demande du {{ $slot->starts_at->format('d/m à H:i') }} au {{ $slot->ends_at->format('d/m à H:i') }}
+                        <x-status value="pending" />
+                    </li>
+                @endforeach
             </ul>
             @if ($room->status === 'active')
-                <details>
+                @php($retry = old('requested_room') == $room->id)
+                <details @if ($retry) open @endif>
                     <summary class="button">Réserver</summary>
-                    <form method="post" action="{{ route('rooms.request', $room) }}">@csrf<x-field name="starts_at"
-                            :id="'starts-' . $room->id" label="Début" type="datetime-local" :value="$date . 'T09:00'" required /><x-field
-                            name="ends_at" :id="'ends-' . $room->id" label="Fin" type="datetime-local" :value="$date . 'T10:00'"
-                            required /><x-field name="participants" :id="'participants-' . $room->id" label="Nombre de participants"
-                            type="number" value="1" min="1" :max="$room->capacity" required /><button>Envoyer la
-                            demande</button></form>
+                    <form method="post" action="{{ route('rooms.request', $room) }}">
+                        @csrf
+                        <input type="hidden" name="requested_room" value="{{ $room->id }}">
+                        @foreach (['start' => 'Début', 'end' => 'Fin'] as $key => $label)
+                            <div class="slot-fields">
+                                <div class="field">
+                                    <label for="{{ $key }}-date-{{ $room->id }}">{{ $label }} · Date</label>
+                                    <input type="date" name="{{ $key }}_date" id="{{ $key }}-date-{{ $room->id }}"
+                                        value="{{ $retry ? old($key.'_date') : $date }}" min="{{ now()->toDateString() }}" required>
+                                </div>
+                                <div class="field">
+                                    <label for="{{ $key }}-time-{{ $room->id }}">{{ $label }} · Heure (24 h)</label>
+                                    <input type="text" name="{{ $key }}_time" id="{{ $key }}-time-{{ $room->id }}"
+                                        value="{{ $retry ? old($key.'_time') : ($key === 'start' ? '09:00' : '10:00') }}"
+                                        pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" placeholder="HH:MM"
+                                        title="Heure de 00:00 à 23:59, par exemple 14:30" required>
+                                </div>
+                            </div>
+                            @if ($retry)
+                                @error($key.'s_at') <p class="field-error">{{ $message }}</p> @enderror
+                            @endif
+                        @endforeach
+                        <div class="field">
+                            <label for="participants-{{ $room->id }}">Nombre de participants</label>
+                            <input name="participants" id="participants-{{ $room->id }}" type="number"
+                                value="{{ $retry ? old('participants') : 1 }}" min="1" max="{{ $room->capacity }}" required>
+                        </div>
+                        <p class="muted">Le créneau est réservé après validation par l’administration.</p>
+                        <button>Envoyer la demande</button>
+                    </form>
                 </details>
                 @endif @if (auth()->user()->isAdmin())
                     <div class="admin-actions"><a href="{{ route('admin.rooms.edit', $room) }}">Modifier /
