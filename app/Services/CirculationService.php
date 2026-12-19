@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class CirculationService
 {
+    // Transforme une regle metier echouee en erreur de validation lisible par le formulaire.
     private function require(bool $ok, string $message): void
     {
         if (! $ok) {
@@ -22,6 +23,7 @@ class CirculationService
 
     public function borrow(Book $book, User $user): Loan
     {
+        // Verrouille le livre pour eviter de preter le meme exemplaire deux fois.
         return DB::transaction(function () use ($book, $user) {
             $book = Book::lockForUpdate()->findOrFail($book->id);
             $this->expireFor($book);
@@ -40,6 +42,7 @@ class CirculationService
 
     public function reserve(Book $book, User $user): BookReservation
     {
+        // Les reservations sont autorisees uniquement quand tous les exemplaires sont pris.
         return DB::transaction(function () use ($book, $user) {
             $book = Book::lockForUpdate()->findOrFail($book->id);
             $this->expireFor($book);
@@ -53,6 +56,7 @@ class CirculationService
 
     public function returnLoan(Loan $loan): void
     {
+        // Rend l'exemplaire disponible puis attribue la prochaine reservation en attente.
         DB::transaction(function () use ($loan) {
             $book = Book::lockForUpdate()->findOrFail($loan->copy->book_id);
             $loan = Loan::lockForUpdate()->findOrFail($loan->id);
@@ -65,6 +69,7 @@ class CirculationService
 
     public function renew(Loan $loan): void
     {
+        // Prolonge l'emprunt uniquement si aucune reservation active ne l'attend.
         $renewed = DB::transaction(function () use ($loan) {
             $book = Book::lockForUpdate()->findOrFail($loan->copy->book_id);
             $loan = Loan::lockForUpdate()->findOrFail($loan->id);
@@ -83,6 +88,7 @@ class CirculationService
 
     public function archive(Book $book): void
     {
+        // Archive le livre et annule les reservations encore actives.
         DB::transaction(function () use ($book) {
             $book = Book::lockForUpdate()->findOrFail($book->id);
             $book->update(['archived' => true]);
@@ -100,6 +106,7 @@ class CirculationService
 
     public function cancel(BookReservation $reservation): void
     {
+        // Annule la reservation puis rend l'exemplaire a la file d'attente.
         DB::transaction(function () use ($reservation) {
             $book = Book::lockForUpdate()->findOrFail($reservation->book_id);
             $reservation = BookReservation::lockForUpdate()->findOrFail($reservation->id);
@@ -114,6 +121,7 @@ class CirculationService
 
     public function allocate(Book $book): void
     {
+        // Attribue les exemplaires libres dans l'ordre FIFO des reservations.
         if ($book->archived) {
             return;
         }
@@ -126,6 +134,7 @@ class CirculationService
 
     public function expireFor(Book $book): void
     {
+        // Libere les exemplaires dont le delai de retrait est depasse.
         foreach ($book->reservations()->where('status', 'ready')->where('expires_at', '<=', now())->lockForUpdate()->get() as $r) {
             $r->copy?->update(['status' => 'available']);
             $r->update(['status' => 'expired']);
@@ -136,6 +145,7 @@ class CirculationService
 
     public function expireAll(): void
     {
+        // Traite chaque livre concerne dans sa propre transaction.
         Book::whereHas('reservations', fn ($q) => $q->where('status', 'ready')->where('expires_at', '<=', now()))->each(fn ($b) => DB::transaction(function () use ($b) {
             $this->expireFor(Book::lockForUpdate()->findOrFail($b->id));
         }));

@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class ActivityService
 {
+    // Enregistre un vote de maniere atomique et empeche les votes en double.
     public function vote(Activity $a, User $user): void
     {
         DB::transaction(function () use ($a, $user) {
@@ -29,6 +30,7 @@ class ActivityService
 
     public function register(Activity $a, User $user): void
     {
+        // Verrouille l'activite pour calculer correctement les places disponibles.
         DB::transaction(function () use ($a, $user) {
             $a = Activity::lockForUpdate()->findOrFail($a->id);
             if ($a->kind !== 'event' || ! in_array($a->status, ['planned', 'full']) || ! $a->registration_open || ! $a->starts_at?->isFuture()) {
@@ -47,6 +49,7 @@ class ActivityService
 
     public function withdraw(Registration $r): void
     {
+        // Libere une place puis promeut automatiquement le premier utilisateur en attente.
         DB::transaction(function () use ($r) {
             $a = Activity::lockForUpdate()->findOrFail($r->activity_id);
             $r = Registration::lockForUpdate()->findOrFail($r->id);
@@ -64,11 +67,13 @@ class ActivityService
 
     public function syncStatus(Activity $a): void
     {
+        // Le statut depend uniquement du nombre de places confirmees.
         $a->update(['status' => $a->places === 0 ? 'full' : 'planned']);
     }
 
     private function promoteWaiting(Activity $activity): void
     {
+        // Respecte l'ordre d'arrivee et ignore les comptes desactives.
         $waiting = $activity->registrations()
             ->where('status', 'waiting')
             ->whereRelation('user', 'active', true)
@@ -83,8 +88,10 @@ class ActivityService
 
     public function saveEvent(array $data, User $user, ?Activity $a = null, bool $manual = false): Activity
     {
+        // Cree ou modifie un evenement et synchronise sa reservation de salle.
         return DB::transaction(function () use ($data, $user, $a, $manual) {
             if ($a) {
+                // Une proposition doit atteindre le seuil de votes, sauf validation manuelle.
                 $a = Activity::lockForUpdate()->findOrFail($a->id);
                 if ($a->kind === 'proposal' && $a->votes()->count() < config('library.vote_threshold') && ! $manual) {
                     throw ValidationException::withMessages(['manual' => 'Seuil de votes non atteint : confirmez la validation manuelle.']);
@@ -95,6 +102,8 @@ class ActivityService
             }
             $old = $a ? RoomReservation::where('activity_id', $a->id)->first() : null;
             $room = ! empty($data['room_id']) ? Room::lockForUpdate()->findOrFail($data['room_id']) : null;
+
+            // Verifie la capacite et les conflits avant de reserver la salle.
             if ($room) {
                 app(RoomService::class)->check($room, ['starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'], 'participants' => $data['capacity']], $old?->id);
             }
@@ -107,6 +116,7 @@ class ActivityService
                 $a = Activity::create($data);
             }
             if ($old) {
+                // Remplace l'ancienne reservation si l'evenement a change de salle ou d'horaire.
                 $old->delete();
             }
             if ($room) {
@@ -121,6 +131,7 @@ class ActivityService
 
     public function delete(Activity $a): void
     {
+        // Supprime l'evenement, sa reservation et informe les participants.
         DB::transaction(function () use ($a) {
             $a = Activity::lockForUpdate()->findOrFail($a->id);
             foreach ($a->registrations()->whereIn('status', ['confirmed', 'waiting'])->with('user')->get() as $r) {
