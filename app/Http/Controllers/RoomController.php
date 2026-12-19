@@ -18,11 +18,11 @@ class RoomController extends Controller
     {
         $date = $r->validate(['date' => 'nullable|date_format:Y-m-d'])['date'] ?? now()->toDateString();
         $day = Carbon::parse($date)->startOfDay();
-        $rooms = Room::with(['reservations' => fn ($q) => $q
+        $rooms = Room::with(['reservations' => fn($q) => $q
             ->where('starts_at', '<', $day->copy()->addDay())
             ->where('ends_at', '>', $day)
-            ->where(fn ($slots) => $slots->where('status', 'confirmed')
-                ->orWhere(fn ($mine) => $mine->where('user_id', $r->user()->id)->where('status', 'pending')))
+            ->where(fn($slots) => $slots->where('status', 'confirmed')
+                ->orWhere(fn($mine) => $mine->where('user_id', $r->user()->id)->where('status', 'pending')))
             ->orderBy('starts_at')])->get();
 
         return view('rooms.index', compact('rooms', 'date'));
@@ -38,8 +38,8 @@ class RoomController extends Controller
                 'end_time' => 'required|date_format:H:i',
             ]);
             $r->merge([
-                'starts_at' => $parts['start_date'].' '.$parts['start_time'].':00',
-                'ends_at' => $parts['end_date'].' '.$parts['end_time'].':00',
+                'starts_at' => $parts['start_date'] . ' ' . $parts['start_time'] . ':00',
+                'ends_at' => $parts['end_date'] . ' ' . $parts['end_time'] . ':00',
             ]);
         }
 
@@ -88,10 +88,14 @@ class RoomController extends Controller
         $calendarDays = [];
         if (in_array($view, ['day', 'week', 'month'])) {
             $start = match ($view) {
-                'week' => $date->copy()->startOfWeek(),'month' => $date->copy()->startOfMonth(),default => $date->copy()->startOfDay()
+                'week' => $date->copy()->startOfWeek(),
+                'month' => $date->copy()->startOfMonth(),
+                default => $date->copy()->startOfDay()
             };
             $end = match ($view) {
-                'week' => $date->copy()->endOfWeek(),'month' => $date->copy()->endOfMonth(),default => $date->copy()->endOfDay()
+                'week' => $date->copy()->endOfWeek(),
+                'month' => $date->copy()->endOfMonth(),
+                default => $date->copy()->endOfDay()
             };
             $q->where('starts_at', '<', $end->copy()->addSecond())->where('ends_at', '>', $start);
             for ($day = $start->copy(); $day->lte($end); $day->addDay()) {

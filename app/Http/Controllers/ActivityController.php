@@ -16,10 +16,10 @@ class ActivityController extends Controller
         Activity::where('kind', 'proposal')->where('status', 'open')->where('vote_deadline', '<=', now())->update(['status' => 'closed']);
         $q = Activity::with('user', 'room')->withCount('votes');
         if (! $r->user()->isAdmin()) {
-            $q->where(fn ($q) => $q->where('kind', 'event')->orWhereIn('status', ['open', 'closed'])->orWhere('user_id', auth()->id()));
+            $q->where(fn($q) => $q->where('kind', 'event')->orWhereIn('status', ['open', 'closed'])->orWhere('user_id', auth()->id()));
         }
         if ($r->filled('q')) {
-            $q->where('title', 'like', '%'.$r->input('q').'%');
+            $q->where('title', 'like', '%' . $r->input('q') . '%');
         }
         foreach (['kind', 'status'] as $f) {
             if ($r->filled($f)) {
