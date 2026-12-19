@@ -12,7 +12,10 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $credentials = config('library.seed_admin');
+        $localFile = __DIR__.'/admin.local.php';
+        $credentials = is_file($localFile)
+            ? require $localFile
+            : config('library.seed_admin');
 
         if (blank($credentials['email']) && blank($credentials['password'])) {
             return;

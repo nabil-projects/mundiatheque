@@ -1,0 +1,152 @@
+/* Shared palette and navigation */
+:root {
+    --nav: #19788F;
+    --blue: #19788F;
+    --ink: #212529;
+    --muted: #526473;
+    --bg: #ffffff;
+    --border: #d1e3eb;
+    --wash: #D5EDF6;
+    --accent: #D6226E;
+    --shadow: 0 5px 24px #13718809, 0 1px 3px #13718806;
+}
+body.dark {
+    --ink: #f1faff;
+    --muted: #b8d5df;
+    --blue: #83d9ee;
+    --surface: #143341;
+    --bg: #0b222e;
+    --border: #335b6c;
+    --wash: #1c4557;
+}
+.skip { position: fixed; top: -100px; z-index: 10; padding: 12px; background: var(--surface); }
+.skip:focus { top: 0; }
+header { flex-wrap: wrap; gap: 14px 24px; }
+.brand-icon { color: white; display: grid; place-items: center; }
+.brand small, footer, .theme-toggle { color: #FFFFFF; }
+.brand:hover, header nav a:hover, .guest-link:hover { text-decoration: none; }
+.guest-link { margin-left: auto; padding: 8px 16px; border-radius: 30px; border: 1px solid #ffffff55; }
+.guest-link span { color: white; margin-left: 6px; }
+header nav a:hover, .guest-link:hover { background: #ffffff16; }
+header nav a.selected, .count { color: white; background: var(--accent); font-weight: 650; }
+.subnav [aria-current] { color: var(--blue); font-weight: 700; box-shadow: 0 3px var(--accent); }
+.account { flex-wrap: wrap; overflow-wrap: anywhere; }
+h1, .auth-art h2, .stats strong { font-family: Georgia, serif; letter-spacing: -.035em; }
+.page-heading h1 { font-size: clamp(2rem, 4vw, 2.9rem); }
+button, .button, input, select, textarea, header nav a { border-radius: 10px; }
+button:not(.secondary,.text-button,.danger,.theme-toggle,.nav-button), .button:not(.secondary,.danger) {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 3px 8px #19788F1a;
+}
+button:not(.secondary,.text-button,.danger,.theme-toggle,.nav-button):hover, .button:not(.secondary,.danger):hover {
+    background: #137188;
+}
+button.secondary:hover, .button.secondary:hover { background: var(--wash); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+header :focus-visible { outline-color: white; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px var(--wash); outline-color: var(--blue); }
+
+header, footer { background: var(--nav); }
+header .nav-button:hover, footer .theme-toggle:hover { background: #137188; }
+header nav a.selected, .count { box-shadow: inset 0 0 0 1px #ffffff99; }
+.welcome .button.secondary { border-color: var(--blue); color: var(--blue); }
+.dark .sunburst, .dark .eyebrow::before { --accent: #ff83b9; }
+
+/* Welcome */
+.welcome, .services { max-width: 1190px; margin: auto; }
+.welcome { min-height: auto; grid-template-columns: 1.05fr 1fr; gap: 6%; padding: 3% 2% 5%; }
+.eyebrow { display: flex; align-items: center; gap: 12px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; margin-bottom: 22px; }
+.eyebrow::before { content: ""; width: 34px; height: 3px; background: var(--accent); }
+.welcome h1 { font-size: clamp(44px, 5.65vw, 82px); line-height: 1.02; letter-spacing: -.05em; font-weight: 400; }
+.welcome em { color: var(--blue); }
+.welcome p { line-height: 1.65; font-size: 17px; }
+.welcome-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.welcome .button { padding: 13px 22px; border-radius: 28px; }
+.library-art { margin: 0 3% 0 0; position: relative; isolation: isolate; }
+.library-art::before { content: ""; position: absolute; inset: 3% -3% -3% 3%; border: 1px solid #24AACB; z-index: -1; }
+.library-art img, .library-art::before { border-radius: 49% 49% 14px 14px / 50% 50% 14px 14px; }
+.library-art img { display: block; aspect-ratio: 1.06; object-fit: cover; background: var(--wash); }
+.sunburst { position: absolute; top: 3%; right: 2%; width: 19%; color: var(--accent); }
+.services { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--border); padding: 28px 0; }
+.services article { display: flex; gap: 16px; padding: 0 8%; }
+.services article + article { border-left: 1px solid var(--border); }
+.services svg { flex: none; color: var(--blue); }
+.services h2 { font-size: 17px; margin-bottom: 6px; }
+.services p { color: var(--muted); font-size: 14px; margin: 0; }
+
+/* Catalogue, forms and administration */
+.panel, .book-card, .list-item, .filters, .table-wrap, .empty, .alert { border-radius: 16px; }
+.filters { padding: 16px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.filters > *, .auth-layout > * { min-width: 0; max-width: 100%; }
+.filters .search { position: relative; }
+.filters .search input { padding-left: 40px; }
+.search::before, .search::after { content: ""; position: absolute; left: 14px; bottom: 16px; width: 11px; height: 11px; border: 2px solid var(--muted); border-radius: 50%; pointer-events: none; }
+.search::after { left: 26px; bottom: 14px; width: 7px; height: 2px; border: none; background: var(--muted); transform: rotate(45deg); }
+.book-card { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.book-cover { width: 100%; border-radius: 4px 8px 8px 4px; }
+.typographic-cover { box-shadow: inset 3px 0 0 #0002, inset 5px 0 0 #fff2; }
+.typographic-cover strong { font-family: Georgia, serif; line-height: 1.15; }
+.book-info { flex: 1; display: flex; align-items: flex-start; flex-direction: column; gap: 6px; }
+.book-info h2, .book-info p, .book-info small { margin: 0; }
+.book-info .status { margin: 4px 0 10px; }
+.detail-link { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; width: 100%; display: flex; justify-content: space-between; }
+.category, th { color: var(--ink); background: var(--wash); }
+.status { border-radius: 20px; }
+.status::before { content: ""; display: inline-block; vertical-align: middle; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: currentColor; }
+.stats .panel { border-top: 4px solid #19788F; }
+.stats .panel:nth-child(even) { border-top-color: var(--accent); }
+.stats .panel:last-child { border-top-color: #24AACB; }
+tbody tr:hover { background: var(--wash); }
+.auth-art img { border-radius: 90px 16px 16px; }
+.auth-art h2 { font-size: 32px; }
+.auth-form { box-shadow: 0 20px 60px #13718810; }
+.dark .danger-text { color: #ffacb3 !important; }
+
+@media (max-width: 760px) {
+    .welcome { grid-template-columns: 1fr; gap: 32px; padding: 12px 2% 40px; }
+    .welcome h1 { font-size: clamp(39px, 10.8vw, 64px); }
+    .library-art { width: min(94%, 420px); margin: auto; }
+    .services { grid-template-columns: 1fr; gap: 22px; }
+    .services article { padding: 0 4%; }
+    .services article + article { border: 0; }
+    .guest-link { padding: 6px 10px; font-size: 13px; }
+    header { gap: 12px 6px; }
+    .filters .search { flex: 1 0 100%; }
+    .filters select { flex-basis: 135px; }
+    .book-grid { gap: 10px; }
+    .typographic-cover strong { font-size: clamp(15px, 4.5vw, 21px); }
+    .book-info > * { max-width: 100%; }
+    .book-info .status { white-space: normal; }
+    footer { gap: 10px; }
+}
+@media (max-width: 390px) {
+    .brand small { display: none; }
+    .welcome-actions .button { flex: 1 0 100%; }
+    .book-grid { grid-template-columns: 1fr; }
+}
+@keyframes arrive {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes turn { from { transform: rotate(-45deg) scale(.7); } }
+@media (prefers-reduced-motion: no-preference) {
+    .welcome > *, .page-heading, .auth-form, .alert, .services, .book-card, .stats .panel, .room-grid > *, #main-nav.open {
+        animation: arrive .42s ease-out backwards;
+    }
+    .library-art, .book-card:nth-child(3n+2), .stats .panel:nth-child(even) { animation-delay: .07s; }
+    .services, .book-card:nth-child(3n) { animation-delay: .14s; }
+    .sunburst { animation: turn 1.1s ease-out; }
+    .book-card, .book-cover, .detail-link span, .welcome-actions span, header a, .room-grid > * {
+        transition: transform .25s ease, box-shadow .25s, background-color .2s, border-color .2s;
+    }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .book-card:hover, .book-card:focus-within, .room-grid > :hover { transform: translateY(-4px); box-shadow: 0 12px 28px #13718819; border-color: #24AACB; }
+    .book-card:hover .book-cover { transform: rotate(-2deg) translateY(-2px); }
+    .detail-link:hover span, .welcome-actions a:hover span { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    button:hover, .button:hover { transform: none; }
+}
