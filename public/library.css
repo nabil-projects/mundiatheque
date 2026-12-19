@@ -48,7 +48,19 @@ header :focus-visible { outline-color: white; }
 input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px var(--wash); outline-color: var(--blue); }
 
 header, footer { background: var(--nav); }
-header .nav-button:hover, footer .theme-toggle:hover { background: #137188; }
+header .theme-toggle {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ffffff66;
+    border-radius: 50%;
+    margin-left: 6px;
+    flex: none;
+}
+#main-nav { align-items: center; }
+#main-nav.guest-nav { display: flex; width: auto; margin-left: auto; }
+.theme-toggle .sun, .dark .theme-toggle .moon { display: none; }
+.dark .theme-toggle .sun { display: inline; }
+header .nav-button:hover, header .theme-toggle:hover { background: #137188; }
 header nav a.selected, .count { box-shadow: inset 0 0 0 1px #ffffff99; }
 .welcome .button.secondary { border-color: var(--blue); color: var(--blue); }
 .dark .sunburst, .dark .eyebrow::before { --accent: #ff83b9; }

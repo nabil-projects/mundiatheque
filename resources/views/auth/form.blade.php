@@ -1,7 +1,7 @@
 @extends('layout') @section('title', ['login' => 'Connexion', 'register' => 'Créer un compte', 'forgot' => 'Mot de passe
 oublié', 'reset' => 'Nouveau mot de passe'][$mode]) @section('content')
     <section class="auth-layout">
-        <div class="auth-art"><img src="{{ asset('images/library.png') }}" alt="Espace de lecture de la bibliothèque">
+        <div class="auth-art"><img src="{{ asset('images/campus-nouaceur.jpg') }}" alt="Façade de l’université Mundiapolis sur le campus de Nouaceur">
             <h2>Bienvenue à la Bibliothèque</h2>
             <p>Votre catalogue, vos emprunts et de nouvelles lectures, dans un seul espace.</p>
         </div>

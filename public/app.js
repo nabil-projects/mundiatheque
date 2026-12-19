@@ -20,9 +20,11 @@ try {
         document.body.classList.add("dark");
 } catch {}
 function themeLabel() {
-    themeButton.textContent = document.body.classList.contains("dark")
+    const label = document.body.classList.contains("dark")
         ? "Mode clair"
         : "Mode sombre";
+    themeButton.title = label;
+    themeButton.setAttribute("aria-label", label);
 }
 themeLabel();
 themeButton.addEventListener("click", () => {
