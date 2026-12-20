@@ -2,7 +2,6 @@
 @section('title', 'Nouveau mot de passe')
 
 @section('content')
-// mohammede erraoui
 <section class="auth-layout">
     <div class="auth-art">
         <img src="{{ asset('images/campus-nouaceur.jpg') }}" alt="Façade de l’université Mundiapolis sur le campus de Nouaceur">
