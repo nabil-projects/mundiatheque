@@ -9,25 +9,25 @@ class Book extends Model
     // Les donnees sont controlees par BookController avant sauvegarde.
     protected $guarded = [];
 
-    // Categorie bibliographique du livre.
+    // Relation Eloquent : le titre appartient à la catégorie référencée par category_id.
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    // Exemplaires physiques rattaches au livre.
+    // Relation un-à-plusieurs : chaque exemplaire physique référence ce titre par book_id.
     public function copies()
     {
         return $this->hasMany(Copy::class);
     }
 
-    // Reservations faites sur ce livre.
+    // Retrouve les réservations du titre, y compris celles qui font partie de son historique.
     public function reservations()
     {
         return $this->hasMany(BookReservation::class);
     }
 
-    // Nombre d'exemplaires actuellement disponibles.
+    // Accesseur Eloquent : lire $book->available calcule le nombre d'exemplaires disponibles.
     public function getAvailableAttribute()
     {
         return $this->copies()->where('status', 'available')->count();

@@ -86,15 +86,16 @@ class CirculationService
         $this->require($renewed, 'Une réservation est en attente pour ce livre.');
     }
 
+    // Marque le titre comme archivé et annule ses réservations actives dans une transaction.
     public function archive(Book $book): void
     {
-        // Archive le livre et annule les reservations encore actives.
         DB::transaction(function () use ($book) {
             $book = Book::lockForUpdate()->findOrFail($book->id);
             $book->update(['archived' => true]);
 
             $reservations = $book->reservations()->with('user')->whereIn('status', ['waiting', 'ready'])->lockForUpdate()->get();
             foreach ($reservations as $reservation) {
+                // Une réservation prête bloque un exemplaire. L'annulation le libère et le lecteur est averti.
                 if ($reservation->status === 'ready') {
                     $reservation->copy()->where('status', 'held')->update(['status' => 'available']);
                 }
@@ -119,13 +120,14 @@ class CirculationService
         });
     }
 
+    // Attribue les exemplaires disponibles aux réservations en attente par ordre de création.
     public function allocate(Book $book): void
     {
-        // Attribue les exemplaires libres dans l'ordre FIFO des reservations.
         if ($book->archived) {
             return;
         }
         while (($copy = $book->copies()->where('status', 'available')->lockForUpdate()->first()) && ($next = $book->reservations()->where('status', 'waiting')->whereRelation('user', 'active', true)->orderBy('id')->lockForUpdate()->first())) {
+            // L'exemplaire est mis de côté et le lecteur actif est averti du délai de retrait.
             $copy->update(['status' => 'held']);
             $next->update(['status' => 'ready', 'copy_id' => $copy->id, 'expires_at' => now()->addHours(config('library.pickup_hours'))]);
             $next->user->notify(new LibraryNotice('Votre réservation de « '.$book->title.' » est prête à être retirée.'));

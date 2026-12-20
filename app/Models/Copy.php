@@ -9,13 +9,13 @@ class Copy extends Model
     // Un exemplaire est toujours rattache a un livre.
     protected $guarded = [];
 
-    // Livre auquel appartient cet exemplaire.
+    // Retrouve la fiche du catalogue à laquelle l'exemplaire est rattaché par book_id.
     public function book()
     {
         return $this->belongsTo(Book::class);
     }
 
-    // Historique des emprunts de l'exemplaire.
+    // Retrouve les prêts en cours et terminés dont la clé copy_id désigne cet exemplaire.
     public function loans()
     {
         return $this->hasMany(Loan::class);
