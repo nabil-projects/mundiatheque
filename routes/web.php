@@ -12,17 +12,24 @@ use Illuminate\Support\Facades\Route;
 
 // Redirige l'utilisateur connecte vers son espace ou affiche la page d'accueil publique.
 Route::get('/', fn () => auth()->check() ? redirect(auth()->user()->isAdmin() ? route('admin.dashboard') : route('books.index')) : view('welcome'))->name('home');
-// Routes accessibles uniquement aux visiteurs non connectes.
+
+// ====================  @mohammed erraoui =====================
 Route::middleware('guest')->group(function () {
-    Route::get('/connexion', fn () => view('auth.form', ['mode' => 'login']))->name('login');
+    Route::get('/connexion', fn () => view('auth.login'))->name('login');
     Route::post('/connexion', [AuthController::class, 'login'])->middleware('throttle:login');
-    Route::get('/inscription', fn () => view('auth.form', ['mode' => 'register']))->name('register');
+
+    Route::get('/inscription', fn () => view('auth.register'))->name('register');
     Route::post('/inscription', [AuthController::class, 'register'])->middleware('throttle:10,1');
-    Route::get('/mot-de-passe-oublie', fn () => view('auth.form', ['mode' => 'forgot']))->name('password.request');
+
+    Route::get('/mot-de-passe-oublie', fn () => view('auth.forgot'))->name('password.request');
     Route::post('/mot-de-passe-oublie', [AuthController::class, 'forgot'])->middleware('throttle:5,1')->name('password.email');
+
     Route::get('/reinitialiser/{token}', [AuthController::class, 'resetForm'])->name('password.reset');
     Route::post('/reinitialiser', [AuthController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 });
+ 
+// ====================  @mohammed erraoui =====================
+
 // Routes protegees par authentification et verification du compte actif.
 Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function () {
     Route::post('/deconnexion', [AuthController::class, 'logout'])->name('logout');

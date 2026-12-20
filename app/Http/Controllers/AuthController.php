@@ -54,18 +54,18 @@ class AuthController extends Controller
         return back()->with('success', 'Si un compte est associé à cette adresse, un lien de réinitialisation vous sera envoyé.');
     }
 
-    // Verifie le token avant d'afficher le formulaire de nouveau mot de passe.
+    // // mohammede erraoui
     public function resetForm(Request $r, string $token)
     {
         $user = User::where('email', $r->query('email'))->first();
         if (! $user || ! Password::tokenExists($user, $token)) {
             return redirect()->route('password.request')->withErrors(['email' => 'Lien expiré ou invalide. Demandez un nouveau lien.']);
-        }
-
-        return view('auth.form', ['mode' => 'reset', 'token' => $token]);
+        }   
+                // mohammede erraoui
+                return view('auth.reset', ['token' => $token]);
     }
 
-    // Remplace le mot de passe et invalide les sessions existantes.
+    // mohammede erraoui
     public function reset(Request $r)
     {
         $r->validate(['token' => 'required', 'email' => 'required|email', 'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->numbers()]]);
