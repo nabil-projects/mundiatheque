@@ -18,10 +18,23 @@ use Illuminate\Validation\ValidationException;
 
 class AccountController extends Controller
 {
-    // Calcule les indicateurs principaux du tableau de bord administrateur.
+    // Recalcule les indicateurs à chaque ouverture et les transmet à la vue Blade admin.dashboard.
     public function dashboard()
     {
-        return view('admin.dashboard', ['titles' => Book::where('archived', false)->count(), 'total' => Copy::whereHas('book', fn ($q) => $q->where('archived', false))->count(), 'available' => Copy::where('status', 'available')->whereHas('book', fn ($q) => $q->where('archived', false))->count(), 'loaned' => Loan::whereNull('returned_at')->count(), 'unavailable' => Book::where('archived', false)->whereDoesntHave('copies', fn ($q) => $q->where('status', 'available'))->count(), 'latest' => Book::with('category')->latest()->orderByDesc('id')->take(8)->get()]);
+        return view('admin.dashboard', [
+            // Un titre est une fiche du catalogue. Il peut avoir plusieurs exemplaires physiques.
+            'titles' => Book::where('archived', false)->count(),
+            // Le stock compte tous les exemplaires rattachés aux titres actifs.
+            'total' => Copy::whereHas('book', fn ($q) => $q->where('archived', false))->count(),
+            // Seuls les exemplaires au statut available de titres actifs sont disponibles.
+            'available' => Copy::where('status', 'available')->whereHas('book', fn ($q) => $q->where('archived', false))->count(),
+            // Un prêt reste en cours tant qu'aucune date de retour n'est enregistrée.
+            'loaned' => Loan::whereNull('returned_at')->count(),
+            // Un titre actif est indisponible si aucun exemplaire n'est au statut available.
+            'unavailable' => Book::where('archived', false)->whereDoesntHave('copies', fn ($q) => $q->where('status', 'available'))->count(),
+            // Affiche les huit ajouts les plus récents avec leur catégorie, y compris les titres archivés.
+            'latest' => Book::with('category')->latest()->orderByDesc('id')->take(8)->get()
+        ]);
     }
 
     // Affiche le profil de l'utilisateur connecte.

@@ -9,7 +9,7 @@ class Category extends Model
     // Les categories sont gerees depuis les donnees de catalogue.
     protected $guarded = [];
 
-    // Livres appartenant a cette categorie.
+    // Relation inverse de Book::category() : retrouve les titres classés dans cette catégorie.
     public function books()
     {
         return $this->hasMany(Book::class);
