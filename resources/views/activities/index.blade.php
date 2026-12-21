@@ -9,7 +9,7 @@
         @endif
     </div>
 </div>
-<form class="filters"><input name="q" value="{{ request('q') }}" placeholder="Rechercher une activité…"
+<form method="GET" class="filters"><input name="q" value="{{ request('q') }}" placeholder="Rechercher une activité…"
         aria-label="Titre de l'activité"><select name="kind" aria-label="Type">
         <option value="">Tous les types</option>
         <option value="event" @selected(request('kind') === 'event')>Événements officiels</option>
@@ -23,7 +23,7 @@
     <select name="sort" aria-label="Tri">
         <option value="date">Plus récents</option>
         <option value="votes" @selected(request('sort') === 'votes')>Nombre de votes</option>
-    </select><button>Rechercher</button>
+    </select><button type="submit" class="button">Rechercher</button>
 </form>
 <details class="panel propose">
     <summary>Proposer une activité</summary>

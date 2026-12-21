@@ -38,7 +38,7 @@ Route::middleware(['auth', 'auth.session', EnsureActive::class])->group(function
     Route::post('/livres/{book}/emprunter', [LoanController::class, 'borrow'])->name('books.borrow');
     // Conserve l'API historique des reservations de livres pour les donnees existantes.
     Route::post('/livres/{book}/reserver', [LoanController::class, 'reserve'])->name('books.reserve');
-    Route::get('/mes-emprunts', [LoanController::class, 'index'])->name('loans.index');
+    Route::get('/mes-emprunts', [LoanController::class, 'index'])->name('loans.index');//
     Route::post('/emprunts/{loan}/prolonger', [LoanController::class, 'renew'])->name('loans.renew');
     Route::get('/mes-reservations', [RoomController::class, 'reservations'])->name('reservations.index');
     // Route historique non exposee dans l'interface, reservee aux reservations de livres.

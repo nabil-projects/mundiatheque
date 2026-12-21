@@ -19,6 +19,7 @@ class RoomController extends Controller
     // Afficher les salles et les réservations pour un jour précis.
     public function index(Request $request)
     {
+        
         // On vérifie la date, et si ce n'est pas le cas, on utilise aujourd'hui.
         $date = $request->validate([
             'date' => 'nullable|date_format:Y-m-d',
@@ -324,6 +325,7 @@ class RoomController extends Controller
     // Déterminer le début et la fin du calendrier.
     private function calendarPeriod(string $view, Carbon $date): array
     {
+        
         // Calendrier d'une semaine.
         if ($view === 'week') {
             return [$date->copy()->startOfWeek(), $date->copy()->endOfWeek()];
@@ -336,6 +338,7 @@ class RoomController extends Controller
 
         // Par défaut, le calendrier affiche un seul jour.
         return [$date->copy()->startOfDay(), $date->copy()->endOfDay()];
+        
     }
 
     // Créer la liste des jours entre le début et la fin.
@@ -357,6 +360,7 @@ class RoomController extends Controller
     // Vérifier et enregistrer une salle.
     private function saveRoom(Request $request, Room $room)
     {
+        
         // Vérifier les informations de la salle.
         $data = $request->validate([
             // Le nom est obligatoire et unique.
@@ -373,6 +377,7 @@ class RoomController extends Controller
 
         // Utiliser une transaction pour protéger la capacité.
         DB::transaction(function () use ($room, $data) {
+            
             // Si la salle existe, la verrouiller avant la modification.
             if ($room->exists) {
                 $room = Room::lockForUpdate()->findOrFail($room->id);
